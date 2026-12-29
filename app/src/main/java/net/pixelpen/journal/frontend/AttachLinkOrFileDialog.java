@@ -747,11 +747,19 @@ public class AttachLinkOrFileDialog {
                     // The link goes from the note in any case. The file goes too, unless another
                     // note still shows it: deleting it then would break that note instead.
                     removeLink(edit, p);
-                    if (isUsedElsewhere(p.file, currentFile)) {
-                        Toast.makeText(activity, R.string.picture_kept_in_use, Toast.LENGTH_LONG).show();
-                    } else if (!p.file.delete()) {
-                        Toast.makeText(activity, R.string.error_could_not_open_file, Toast.LENGTH_SHORT).show();
-                    }
+                    // The check reads every note in the archive, so it runs off the main thread:
+                    // done on it, a large archive froze the app until Android offered to close it.
+                    new Thread(() -> {
+                        final boolean inUse = isUsedElsewhere(p.file, currentFile);
+                        final boolean deleted = !inUse && p.file.delete();
+                        activity.runOnUiThread(() -> {
+                            if (inUse) {
+                                Toast.makeText(activity, R.string.picture_kept_in_use, Toast.LENGTH_LONG).show();
+                            } else if (!deleted) {
+                                Toast.makeText(activity, R.string.error_could_not_open_file, Toast.LENGTH_SHORT).show();
+                            }
+                        });
+                    }).start();
                 })
                 .show();
     }
@@ -769,7 +777,12 @@ public class AttachLinkOrFileDialog {
             }
             for (final File f : list) {
                 if (f.isDirectory()) {
-                    if (!f.getName().startsWith(".")) {
+                    // Images and Files hold the attachments themselves, not text that could
+                    // point at them; skipping them saves reading thousands of pictures' names.
+                    final String n = f.getName();
+                    if (!n.startsWith(".")
+                            && !n.equals(net.pixelpen.journal.model.ArchiveImages.FOLDER)
+                            && !n.equals(net.pixelpen.journal.model.ArchiveImages.FILES_FOLDER)) {
                         dirs.add(f);
                     }
                 } else if (!f.equals(self) && f.getName().matches("(?i).+\\.(md|txt|markdown|json|html?)")
