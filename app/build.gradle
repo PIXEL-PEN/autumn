@@ -22,8 +22,8 @@ android {
 
     defaultConfig {
         applicationId "net.pixelpen.journal"
-        versionCode 3  // Plain counter: add 1 for every release, alongside versionName.
-        versionName "1.0.2"
+        versionCode 4  // Plain counter: add 1 for every release, alongside versionName.
+        versionName "1.0.3"
 
         minSdkVersion rootProject.ext.version_minSdk
         targetSdkVersion rootProject.ext.version_compileSdk

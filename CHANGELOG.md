@@ -6,6 +6,20 @@ See LICENSE.txt for the attribution that comes with that.
 
 Nothing in the app reads this file. It is a record for the repository.
 
+## 1.0.3 — 29 December 2026
+
+### Changed
+- Attach: with the cursor on an attachment's link, the paperclip offers Remove
+  link or Delete from Autumn permanently, as the picture button does for
+  pictures. It also finds pictures, so either button can take one out.
+- Release builds are shrunk with R8 (requested in the F-Droid review), with
+  optimisation and obfuscation off; the Markdown library is kept whole.
+
+### Fixed
+- Deleting a picture or attachment permanently froze the app on a large
+  archive: the check for other notes using the file now runs in the
+  background, and skips Images and Files.
+
 ## 1.0.2 — 29 December 2026
 
 ### Fixed (from the F-Droid review)

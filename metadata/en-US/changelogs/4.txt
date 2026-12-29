@@ -1,0 +1,3 @@
+Attachments can be taken out of a note like pictures: with the cursor on the link, tap the paperclip for Remove link or Delete from Autumn permanently. Either button now removes a picture.
+
+Deleting a picture or attachment no longer freezes the app on a large archive. Smaller download: the release build is now shrunk with R8.
