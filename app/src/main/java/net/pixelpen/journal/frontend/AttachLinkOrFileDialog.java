@@ -657,6 +657,26 @@ public class AttachLinkOrFileDialog {
      */
     @Nullable
     private static PictureAtCursor findPictureAtCursor(final Editable edit, final File currentFile) {
+        return findLinkAtCursor(edit, currentFile, IMAGE_LINK, false);
+    }
+
+    /**
+     * A plain link (not a picture) on the cursor's line, if it points at an attachment: a file in
+     * the archive's Files folder. Links to notes, to other archive files or to the web are left
+     * alone, so Attach can never offer to delete a note.
+     */
+    private static final java.util.regex.Pattern FILE_LINK =
+            java.util.regex.Pattern.compile("(?<!!)\\[[^\\]]*\\]\\(\\s*<?([^)>\\s]+)>?(?:\\s+\"[^\"]*\")?\\s*\\)");
+
+    @Nullable
+    private static PictureAtCursor findAttachmentAtCursor(final Editable edit, final File currentFile) {
+        return findLinkAtCursor(edit, currentFile, FILE_LINK, true);
+    }
+
+    @Nullable
+    private static PictureAtCursor findLinkAtCursor(final Editable edit, final File currentFile,
+                                                    final java.util.regex.Pattern pattern,
+                                                    final boolean filesFolderOnly) {
         if (edit == null || currentFile == null || currentFile.getParentFile() == null) {
             return null;
         }
@@ -667,7 +687,7 @@ public class AttachLinkOrFileDialog {
         if (lineEnd < 0) {
             lineEnd = text.length();
         }
-        final java.util.regex.Matcher m = IMAGE_LINK.matcher(text.substring(lineStart, lineEnd));
+        final java.util.regex.Matcher m = pattern.matcher(text.substring(lineStart, lineEnd));
         int found = 0;
         java.util.regex.MatchResult only = null, atCursor = null;
         while (m.find()) {
@@ -691,6 +711,10 @@ public class AttachLinkOrFileDialog {
             if (!f.isFile() || !GsFileUtils.isChild(home, f)) {
                 return null;
             }
+            if (filesFolderOnly && !GsFileUtils.isChild(
+                    new File(home, net.pixelpen.journal.model.ArchiveImages.FILES_FOLDER), f)) {
+                return null;
+            }
             return new PictureAtCursor(lineStart + pick.start(), lineStart + pick.end(), f);
         } catch (final Exception e) {
             return null;
@@ -699,9 +723,15 @@ public class AttachLinkOrFileDialog {
 
     private static void confirmDeletePicture(final Activity activity, final Editable edit,
                                              final File currentFile, final PictureAtCursor p) {
+        confirmDeleteLinked(activity, edit, currentFile, p, R.string.picture_delete_confirm);
+    }
+
+    private static void confirmDeleteLinked(final Activity activity, final Editable edit,
+                                            final File currentFile, final PictureAtCursor p,
+                                            final int message) {
         new AlertDialog.Builder(activity, R.style.Theme_AppCompat_DayNight_Dialog_Rounded)
                 .setTitle(R.string.picture_delete)
-                .setMessage(R.string.picture_delete_confirm)
+                .setMessage(message)
                 .setNegativeButton(android.R.string.cancel, null)
                 .setPositiveButton(R.string.picture_delete_yes, (d, w) -> {
                     // The link goes from the note in any case. The file goes too, unless another
@@ -751,7 +781,52 @@ public class AttachLinkOrFileDialog {
             final Editable edit,
             final File currentFile
     ) {
-        fetchAndInsertItem(InsertType.LINK_BROWSE, textFormatId, activity, edit, currentFile, null, null);
+        // With the cursor on an attachment's link, offer to take it out, as the picture button
+        // does for pictures. Otherwise straight to the file picker, as before.
+        final PictureAtCursor here = findAttachmentAtCursor(edit, currentFile);
+        if (here == null) {
+            fetchAndInsertItem(InsertType.LINK_BROWSE, textFormatId, activity, edit, currentFile, null, null);
+            return;
+        }
+        final LinearLayout list = new LinearLayout(activity);
+        list.setOrientation(LinearLayout.VERTICAL);
+        list.setPadding(0, dp(activity, 8), 0, 0);
+        final AlertDialog[] shown = new AlertDialog[1];
+
+        list.addView(menuRow(activity, R.string.attach_another_file, false, () -> {
+            shown[0].dismiss();
+            fetchAndInsertItem(InsertType.LINK_BROWSE, textFormatId, activity, edit, currentFile, null, null);
+        }));
+
+        final View rule = new View(activity);
+        final LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, Math.max(1, dp(activity, 1)));
+        rlp.setMargins(dp(activity, 24), dp(activity, 12), dp(activity, 24), dp(activity, 4));
+        rule.setLayoutParams(rlp);
+        rule.setBackgroundColor(0x33888888);
+        list.addView(rule);
+
+        final android.widget.TextView heading = new android.widget.TextView(activity);
+        heading.setText(R.string.attachment_this_one);
+        heading.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 13);
+        heading.setAlpha(0.7f);
+        heading.setPadding(dp(activity, 24), dp(activity, 8), dp(activity, 24), dp(activity, 2));
+        list.addView(heading);
+
+        list.addView(menuRow(activity, R.string.picture_remove_link, false, () -> {
+            shown[0].dismiss();
+            removeLink(edit, here);
+        }));
+        list.addView(menuRow(activity, R.string.picture_delete, true, () -> {
+            shown[0].dismiss();
+            confirmDeleteLinked(activity, edit, currentFile, here, R.string.attachment_delete_confirm);
+        }));
+
+        shown[0] = new AlertDialog.Builder(activity, R.style.Theme_AppCompat_DayNight_Dialog_Rounded)
+                .setTitle(R.string.attach)
+                .setView(list)
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
     }
 
     public static void insertCameraPhoto(

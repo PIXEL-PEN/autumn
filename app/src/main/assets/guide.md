@@ -103,6 +103,9 @@ into the journal, not into your albums.
 > To take a picture out, put the cursor on its line and tap the picture button.
 > **Remove link** takes it out of the note and keeps the file; **Delete from
 > Autumn permanently** removes the file from `Images` as well.
+>
+> The same works for an attachment: put the cursor on its link and tap the
+> paperclip.
 
 Attachments are copied in whole, up to 10 MB each. A receipt, a letter or a
 voice memo fits easily; a video does not, and is better kept where it is.
