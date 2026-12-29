@@ -254,29 +254,16 @@ public class TreeStore {
     /**
      * When this note was created.
      *
-     * <p>This is the single seam for creation time in the tree, and the place the rest of the
-     * creation-order work lands. Today it is the stored index, falling back to the file's modified
-     * time and remembering that answer -- which is what the WebView sorted by.
-     *
-     * <p>What it does not yet do is prefer the date stamp written as line 1 of every note. That
-     * stamp is the durable record: it survives copying, syncing and restoring, all of which reset
-     * a filesystem timestamp. {@link NoteTimestamp#parseStamp} reads it. Wiring it in means
-     * deciding what to do with index entries already backfilled from modified times, which needs
-     * provenance stored alongside each value and a one-time re-derive -- a change to the index
-     * format, not to the tree, so it is deliberately not bundled in here.
+     * <p>The single seam for creation time in the tree. It prefers the date stamp on line 1,
+     * the durable record that survives copying, syncing and restoring; index entries that were
+     * backfilled from modified times in earlier versions simply lose to it, so no re-derive or
+     * index format change is needed. See {@link CreationIndex#resolve}.
      */
     private long resolveCreated(final File f) {
-        if (_index != null) {
-            final Long stored = _index.get(f);
-            if (stored != null && stored > 0L) {
-                return stored;
-            }
-        }
-        final long fallback = f.lastModified();
-        if (_index != null) {
-            _index.put(f, fallback);
-        }
-        return fallback;
+        // The stamp on line 1 first, then the index, then the modified time. Nothing is written
+        // back: storing a modified time as if it were a creation time is what put back-dated
+        // notes under today.
+        return CreationIndex.resolve(f, _index);
     }
 
     /** True if anything follows the date stamp on line 1. */

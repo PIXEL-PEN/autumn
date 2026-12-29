@@ -255,13 +255,7 @@ public final class ArchiveSearch {
     }
 
     private static long created(final File f, final CreationIndex index) {
-        if (index != null) {
-            final Long stored = index.get(f);
-            if (stored != null && stored > 0L) {
-                return stored;
-            }
-        }
-        return f.lastModified();
+        return CreationIndex.resolve(f, index);
     }
 
     /** A file that satisfied the query, and the best line to open it at. */

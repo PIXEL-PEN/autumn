@@ -61,6 +61,17 @@ public class YearEntryActivity extends AutumnBaseActivity {
     private File _file;
     private int _year;
 
+    /**
+     * Whether anything has changed since the file was read. Leaving writes the file only then:
+     * a screen that writes on the way out whether or not anything was typed can overwrite a
+     * good file with whatever state it happens to be in.
+     */
+    private boolean _dirty;
+
+    private static final String STATE_TEXT = "year_entry_text";
+    private static final String STATE_IMAGES = "year_entry_images";
+    private static final String STATE_DIRTY = "year_entry_dirty";
+
     @Override
     protected void onCreate(@Nullable final Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -86,13 +97,31 @@ public class YearEntryActivity extends AutumnBaseActivity {
         final LayoutInflater inflater = LayoutInflater.from(this);
         // readExisting fills _images as it goes, so the strip can only be built after it.
         final List<List<String>> byMonth = readExisting();
+
+        // Coming back after a rotation, a theme change or the process being killed: what was on
+        // the screen is in the bundle, kept by onSaveInstanceState below, and replaces what the
+        // file holds, which may be older.
+        final String[] restoredText = savedInstanceState != null
+                ? savedInstanceState.getStringArray(STATE_TEXT) : null;
+        if (savedInstanceState != null) {
+            _dirty = savedInstanceState.getBoolean(STATE_DIRTY, false);
+            final ArrayList<String> paths = savedInstanceState.getStringArrayList(STATE_IMAGES);
+            if (paths != null) {
+                _images.clear();
+                for (final String path : paths) {
+                    _images.add(new File(path));
+                }
+            }
+        }
         buildShots();
 
         for (int m = 0; m <= UNDATED; m++) {
             // The undated row only appears when there is something in it. Offering it empty would
             // invite writing into it, and an entry with no month is a thing to be resolved rather
             // than somewhere to file things on purpose.
-            if (m == UNDATED && byMonth.get(m).isEmpty()) {
+            final String text = (restoredText != null && restoredText.length == _fields.length)
+                    ? restoredText[m] : null;
+            if (m == UNDATED && byMonth.get(m).isEmpty() && (text == null || text.isEmpty())) {
                 continue;
             }
             final View row = inflater.inflate(R.layout.item_year_entry_month, container, false);
@@ -100,10 +129,45 @@ public class YearEntryActivity extends AutumnBaseActivity {
             final EditText field = row.findViewById(R.id.entry_month_text);
             label.setText(m == UNDATED
                     ? getString(R.string.timeline_undated) : Timeline.MONTH_SHORT[m]);
-            field.setText(join(byMonth.get(m)));
+            // Every month field comes from the same layout and so has the same ID. Left to
+            // itself, Android restores fields by ID after a rotation, so all twelve got the
+            // text of the last one -- and leaving then saved that over the year. The fields'
+            // text is kept by hand instead, in onSaveInstanceState.
+            field.setSaveEnabled(false);
+            field.setText(text != null ? text : join(byMonth.get(m)));
+            field.addTextChangedListener(new android.text.TextWatcher() {
+                @Override
+                public void beforeTextChanged(CharSequence s, int st, int c, int a) {
+                }
+
+                @Override
+                public void onTextChanged(CharSequence s, int st, int b, int c) {
+                }
+
+                @Override
+                public void afterTextChanged(android.text.Editable e) {
+                    _dirty = true;
+                }
+            });
             _fields[m] = field;
             container.addView(row);
         }
+    }
+
+    @Override
+    protected void onSaveInstanceState(@NonNull final Bundle out) {
+        super.onSaveInstanceState(out);
+        final String[] text = new String[_fields.length];
+        for (int m = 0; m < _fields.length; m++) {
+            text[m] = _fields[m] != null ? _fields[m].getText().toString() : null;
+        }
+        out.putStringArray(STATE_TEXT, text);
+        final ArrayList<String> paths = new ArrayList<>();
+        for (final File img : _images) {
+            paths.add(img.getAbsolutePath());
+        }
+        out.putStringArrayList(STATE_IMAGES, paths);
+        out.putBoolean(STATE_DIRTY, _dirty);
     }
 
     @Override
@@ -160,7 +224,9 @@ public class YearEntryActivity extends AutumnBaseActivity {
      */
     @Override
     public void onBackPressed() {
-        save();
+        if (_dirty) {
+            save();
+        }
         super.onBackPressed();
     }
 
@@ -224,6 +290,7 @@ public class YearEntryActivity extends AutumnBaseActivity {
                     return;
                 }
                 _images.add(written);
+                _dirty = true;
                 buildShots();
             });
         }).start();
@@ -451,6 +518,7 @@ public class YearEntryActivity extends AutumnBaseActivity {
             } finally {
                 out.close();
             }
+            _dirty = false;
             return true;
         } catch (final Exception e) {
             Toast.makeText(this, R.string.error_could_not_open_file, Toast.LENGTH_SHORT).show();

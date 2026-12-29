@@ -377,12 +377,11 @@ public class MainActivity extends AutumnBaseActivity {
     }
 
     /**
-     * Zip the archive and hand it to the share sheet.
+     * Zip the archive into Download/Autumn.
      *
-     * <p>No backup folder of its own, no schedule, no sync. The archive is plain markdown in
-     * dated folders and is already the most portable form it could take; the only thing missing
-     * was a way to pick it all up at once. Where it then goes -- Drive, mail, a cable -- is the
-     * share sheet's business and already solved.
+     * <p>No schedule, no sync. The archive is plain markdown in dated folders and is already the
+     * most portable form it could take; the only thing missing was a way to pick it all up at
+     * once. The zip stays on the phone; Share in the dialog sends a copy on if wanted.
      *
      * <p>The zip is built in the cache, not in the archive, so a backup never ends up inside the
      * next backup. Earlier ones are cleared first for the same reason the cache exists: it is
@@ -428,10 +427,30 @@ public class MainActivity extends AutumnBaseActivity {
                             android.widget.Toast.LENGTH_LONG).show();
                     return;
                 }
-                android.widget.Toast.makeText(this,
-                        getString(R.string.backup_done, written),
-                        android.widget.Toast.LENGTH_LONG).show();
-                _cu.shareStream(this, dest, "application/zip");
+                // Kept in Download/Autumn, like the HTML export, so a backup stays on the phone
+                // unless it is deliberately sent somewhere: offline by default, with Share there
+                // for a copy to a computer or a drive. Only if Downloads cannot be written does
+                // the share sheet open by itself, as the one way left to keep the zip.
+                final File keepDir = new File(android.os.Environment.getExternalStoragePublicDirectory(
+                        android.os.Environment.DIRECTORY_DOWNLOADS), "Autumn");
+                final File kept = new File(keepDir, dest.getName());
+                final boolean inDownloads = (keepDir.isDirectory() || keepDir.mkdirs())
+                        && net.gsantner.opoc.util.GsFileUtils.copyFile(dest, kept)
+                        && kept.length() == dest.length();
+                if (!inDownloads) {
+                    android.widget.Toast.makeText(this,
+                            getString(R.string.backup_done, written),
+                            android.widget.Toast.LENGTH_LONG).show();
+                    _cu.shareStream(this, dest, "application/zip");
+                    return;
+                }
+                new androidx.appcompat.app.AlertDialog.Builder(this)
+                        .setMessage(getString(R.string.backup_saved, written,
+                                "Download/Autumn/" + kept.getName()))
+                        .setPositiveButton(android.R.string.ok, null)
+                        .setNeutralButton(R.string.share,
+                                (d, w) -> _cu.shareStream(this, kept, "application/zip"))
+                        .show();
             });
         }).start();
     }

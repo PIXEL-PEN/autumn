@@ -287,7 +287,8 @@ you wrote would still be readable in any text editor on any device. That is the
 point of storing it this way.
 
 **Back up archive**, in the overflow menu, copies the whole archive into a single
-zip, to anywhere you choose. **Export html archive** turns it into web pages,
-zipped, for reading on a computer.
+zip in `Download/Autumn`; **Share** sends a copy on, to a computer or a drive.
+**Export html archive** turns it into web pages, zipped, for reading on a
+computer, and saves it in the same place.
 
 @@=ic_launcher_foreground

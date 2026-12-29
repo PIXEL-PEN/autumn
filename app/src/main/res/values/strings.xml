@@ -572,6 +572,7 @@
     <!-- %1$d is a file count. -->
     <string name="backup_done">%1$d files packed. Choose where to keep it.</string>
     <string name="backup_failed">Backup failed.</string>
+    <string name="backup_saved">%1$d files backed up to %2$s\n\nCopy it to a computer or a card to keep it safe.</string>
     <string name="enter_note_title">Enter note title..</string>
     <string name="year_growth_toggle">Personal growth  %1$s</string>
     <string name="year_growth_prompt">Achievements, milestones, proud moments, aspirations\u2026</string>
