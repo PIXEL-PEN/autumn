@@ -27,6 +27,17 @@
 # a release crash should be readable without a mapping file.
 -dontobfuscate
 
+# Shrink only: no optimisation. R8's optimiser merges classes it thinks are interchangeable, and
+# it merged flexmark's parser factories into one another (and into an unrelated class), which
+# broke flexmark's dependency resolver on start: every note and the HTML export crashed with
+# "Dependent class ... is duplicated". Removing unused code is what makes the APK smaller; the
+# optimiser adds little here and is where the risk is.
+-dontoptimize
+
+# The Markdown library identifies its parts by class at runtime (extensions, block and inline
+# parser factories, node renderers), so it is kept whole.
+-keep class com.vladsch.flexmark.** { *; }
+
 # BuildConfig is read through reflection by name (GsContextUtils.getBuildConfigValue and
 # getBuildConfigFields), so R8 cannot see that its fields are used.
 -keep class net.pixelpen.journal.BuildConfig { *; }

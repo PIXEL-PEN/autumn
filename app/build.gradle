@@ -101,10 +101,10 @@ android {
             signingConfig signingConfigs.debug
         }
         release {
-            // R8 shrinks and optimises the release build (F-Droid asked for it). Obfuscation
-            // stays off (-dontobfuscate in proguard-rules.pro): Autumn reads a few fields by
-            // name through reflection, and readable stack traces are worth more here than the
-            // last few kilobytes. Resource shrinking stays off too: the Guide finds its icons
+            // R8 shrinks the release build (F-Droid asked for it). Optimisation and obfuscation
+            // stay off (-dontoptimize, -dontobfuscate in proguard-rules.pro): the optimiser's
+            // class merging broke the Markdown library, Autumn reads a few fields by name
+            // through reflection, and readable stack traces are worth more than a few kilobytes. Resource shrinking stays off too: the Guide finds its icons
             // by name at runtime, which a resource shrinker cannot see.
             minifyEnabled true
             shrinkResources false
