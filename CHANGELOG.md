@@ -6,6 +6,31 @@ See LICENSE.txt for the attribution that comes with that.
 
 Nothing in the app reads this file. It is a record for the repository.
 
+## 1.0.2 — 29 December 2026
+
+### Fixed (from the F-Droid review)
+- The Timeline year editor could erase a written year: after a rotation, a
+  theme change or the app being closed in the background, every month field
+  took the last field's text, and Back saved it. Field text is now kept by
+  hand, and Back writes only after a change.
+- Back-dated notes showed today's date in the Tree and in search. The
+  creation index is now one map for the whole app, and the stamp on line 1
+  is preferred, so dates also survive a restored backup.
+- An unused category could not be deleted.
+- `usesCleartextTraffic` is now false (it had no effect without INTERNET).
+
+### Changed
+- Back up archive saves the zip in `Download/Autumn`, with Share in the
+  dialog, as the HTML export does.
+- Year screen: long-press a highlight to rename it, change its month, or
+  delete it.
+- Picture menu: with the cursor on a picture, Remove link or Delete from
+  Autumn permanently.
+- Taking a photo works when the phone is turned while the camera is open.
+- Debug builds: welcome cards on every launch is now a switch in Settings.
+- Markor's old launcher icons removed; the Guide ends with Autumn's leaf.
+- Guide: clearer picture storage, grey boxes, Why Autumn? in one box.
+
 ## 1.0.1 — 18 November 2026
 
 ### Pictures

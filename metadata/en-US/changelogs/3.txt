@@ -1,0 +1,3 @@
+Fixed: the Timeline year editor could erase a year after the phone was rotated. Back-dated notes now show their own date in the Tree and in search. Unused categories can be deleted.
+
+Backups are saved in Download/Autumn. Long-press a Year highlight to rename, move or delete it. Pictures can be removed from a note, or deleted for good. Photos are inserted after turning the phone. Guide updated.
