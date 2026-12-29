@@ -521,7 +521,7 @@
     <string name="picture_this_one">This picture</string>
     <string name="attachment_this_one">This file</string>
     <string name="attach_another_file">Attach a file</string>
-    <string name="attachment_delete_confirm">The file is removed from this note and deleted from Files. This cannot be undone.</string>
+    <string name="attachment_delete_confirm">The file is removed from this note and deleted from Autumn. This cannot be undone.</string>
     <string name="picture_remove_link">Remove link</string>
     <string name="picture_delete">Delete from Autumn permanently</string>
     <string name="picture_delete_yes">Delete</string>

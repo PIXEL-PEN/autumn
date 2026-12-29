@@ -662,8 +662,8 @@ public class AttachLinkOrFileDialog {
 
     /**
      * A plain link (not a picture) on the cursor's line, if it points at an attachment: a file in
-     * the archive's Files folder. Links to notes, to other archive files or to the web are left
-     * alone, so Attach can never offer to delete a note.
+     * the archive's Files or Images folder. Links to notes or to the web are left alone, so Attach
+     * can never offer to delete a note.
      */
     private static final java.util.regex.Pattern FILE_LINK =
             java.util.regex.Pattern.compile("(?<!!)\\[[^\\]]*\\]\\(\\s*<?([^)>\\s]+)>?(?:\\s+\"[^\"]*\")?\\s*\\)");
@@ -711,8 +711,14 @@ public class AttachLinkOrFileDialog {
             if (!f.isFile() || !GsFileUtils.isChild(home, f)) {
                 return null;
             }
-            if (filesFolderOnly && !GsFileUtils.isChild(
-                    new File(home, net.pixelpen.journal.model.ArchiveImages.FILES_FOLDER), f)) {
+            // Attachments live in Files, but a picture attached with the paperclip goes to Images
+            // like any other picture. Both folders hold only what Autumn put there; notes are
+            // never in either, so nothing here can offer to delete a note.
+            if (filesFolderOnly
+                    && !GsFileUtils.isChild(new File(home,
+                    net.pixelpen.journal.model.ArchiveImages.FILES_FOLDER), f)
+                    && !GsFileUtils.isChild(new File(home,
+                    net.pixelpen.journal.model.ArchiveImages.FOLDER), f)) {
                 return null;
             }
             return new PictureAtCursor(lineStart + pick.start(), lineStart + pick.end(), f);
