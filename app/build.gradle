@@ -108,6 +108,7 @@ android {
             // by name at runtime, which a resource shrinker cannot see.
             minifyEnabled true
             shrinkResources false
+            vcsInfo.include false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
             // Signed with the DEBUG key, so assembleRelease produces something installable for
             // testing on your own and a friend's phone. It is a release build in every other
@@ -134,6 +135,15 @@ android {
         resources {
             excludes += ['META-INF/LICENSE-LGPL-2.1.txt', 'META-INF/LICENSE-LGPL-3.txt', 'META-INF/LICENSE-W3C-TEST']
         }
+    }
+
+    // Reproducible builds: nothing in the APK may depend on where or how it was built.
+    // The dependency info block is encrypted for Google Play and differs between builds;
+    // the version-control file is left out as well, since F-Droid's checkout may differ in
+    // how it records the repository.
+    dependenciesInfo {
+        includeInApk = false
+        includeInBundle = false
     }
 
     compileOptions {

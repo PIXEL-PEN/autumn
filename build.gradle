@@ -108,19 +108,19 @@ ext.getGitHash = providers.exec {
     commandLine('git', 'rev-parse', 'HEAD')
 }.standardOutput.asText.get().trim()
 
-@SuppressWarnings(["UnnecessaryQualifiedReference", "SpellCheckingInspection", "GroovyUnusedDeclaration"])
-// The build date, as a person would write it, in the build machine's own time zone.
+// The date of the commit being built, not of the build.
 //
-// It was RFC3339 in UTC: "2026-11-08T11:29Z". That sorts correctly as plain text and is
-// unambiguous anywhere, which matters when a machine reads it and not at all when the only
-// readers are whoever is holding the phone. UTC also made it read an hour or more off the
-// clock of the machine that produced it, which is a small puzzle in a screen that should
-// answer questions rather than raise them.
-//
-// Locale.ENGLISH is pinned deliberately: the default locale would make the month name follow
-// whatever the build machine happens to be set to, so the same build date would be spelled
-// differently depending on where it was compiled. The zone is printed, so a build handed to
-// someone in another country still says what its time means.
-static String getBuildDate() {
-    return new SimpleDateFormat("d MMM yyyy, HH:mm z", Locale.ENGLISH).format(new Date())
+// Reproducible builds: F-Droid builds the same commit on its own server and compares the result
+// with the APK on GitHub, byte for byte apart from the signature. The clock of the machine that
+// ran the build would make every build different; the commit's own time is the same wherever and
+// whenever it is built. Printed in UTC for the same reason -- the build machine's time zone is
+// not the same on F-Droid's server -- and with Locale.ENGLISH so the month is spelled the same.
+ext.getCommitSeconds = providers.exec {
+    commandLine('git', 'log', '-1', '--format=%ct', 'HEAD')
+}.standardOutput.asText.get().trim()
+
+ext.getBuildDate = {
+    final SimpleDateFormat f = new SimpleDateFormat("d MMM yyyy, HH:mm 'UTC'", Locale.ENGLISH)
+    f.setTimeZone(TimeZone.getTimeZone("UTC"))
+    return f.format(new Date(Long.parseLong(getCommitSeconds) * 1000L))
 }
