@@ -670,7 +670,11 @@ public class AttachLinkOrFileDialog {
 
     @Nullable
     private static PictureAtCursor findAttachmentAtCursor(final Editable edit, final File currentFile) {
-        return findLinkAtCursor(edit, currentFile, FILE_LINK, true);
+        // A plain link first; failing that, a picture. Whether a picture went in by the picture
+        // button or the paperclip, either button can take it out again: which button put it
+        // there is not something anyone should have to remember.
+        final PictureAtCursor link = findLinkAtCursor(edit, currentFile, FILE_LINK, true);
+        return link != null ? link : findLinkAtCursor(edit, currentFile, IMAGE_LINK, true);
     }
 
     @Nullable
