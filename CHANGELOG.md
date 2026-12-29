@@ -6,6 +6,15 @@ See LICENSE.txt for the attribution that comes with that.
 
 Nothing in the app reads this file. It is a record for the repository.
 
+## 1.0.4 — 29 December 2026
+
+### Changed
+- Reproducible build, for F-Droid: the build date is the commit's date (in
+  UTC), and the dependency-info and version-control blocks are left out of
+  the APK, so a build of the same commit is the same on any machine. F-Droid
+  can then publish the developer-signed APK, and F-Droid and GitHub installs
+  update each other.
+
 ## 1.0.3 — 29 December 2026
 
 ### Changed

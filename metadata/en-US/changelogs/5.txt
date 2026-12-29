@@ -1,0 +1,1 @@
+Reproducible build: F-Droid builds Autumn from source and checks it matches the developer's APK, so F-Droid and GitHub installs are the same app and can update each other. The build date shown in About is now the date of the source it was built from.
