@@ -101,8 +101,14 @@ android {
             signingConfig signingConfigs.debug
         }
         release {
-            minifyEnabled false
+            // R8 shrinks and optimises the release build (F-Droid asked for it). Obfuscation
+            // stays off (-dontobfuscate in proguard-rules.pro): Autumn reads a few fields by
+            // name through reflection, and readable stack traces are worth more here than the
+            // last few kilobytes. Resource shrinking stays off too: the Guide finds its icons
+            // by name at runtime, which a resource shrinker cannot see.
+            minifyEnabled true
             shrinkResources false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
             // Signed with the DEBUG key, so assembleRelease produces something installable for
             // testing on your own and a friend's phone. It is a release build in every other
             // respect: applicationId net.pixelpen.journal with no .dev suffix, so it installs

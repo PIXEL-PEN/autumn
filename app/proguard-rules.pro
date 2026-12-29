@@ -21,3 +21,22 @@
 # ERROR: Missing classes detected while running R8. Please add the missing classes or apply additional keep rules that are generated in /home/runner/work/markor/markor/app/build/outputs/mapping/flavorAtestRelease/missing_rules.txt.
 # ERROR: R8: Missing class java.awt.AlphaComposite (referenced from: java.awt.image.BufferedImage com.vladsch.flexmark.util.ImageUtils.makeRoundedCorner(java.awt.image.BufferedImage, int, int) and 1 other context)
 -ignorewarnings
+
+# ---- Autumn ----------------------------------------------------------------------------------
+# Shrink and optimise, but keep names. Several things below are reached by name at runtime, and
+# a release crash should be readable without a mapping file.
+-dontobfuscate
+
+# BuildConfig is read through reflection by name (GsContextUtils.getBuildConfigValue and
+# getBuildConfigFields), so R8 cannot see that its fields are used.
+-keep class net.pixelpen.journal.BuildConfig { *; }
+
+# MainActivity lowers the pager's swipe sensitivity through these private fields, by name.
+-keepclassmembers class androidx.viewpager2.widget.ViewPager2 { *** mRecyclerView; }
+-keepclassmembers class androidx.recyclerview.widget.RecyclerView { int mTouchSlop; }
+
+# The note view's JavaScript bridge; the default rules keep @JavascriptInterface methods, and
+# this keeps the class they live in from being merged away.
+-keepclassmembers class * {
+    @android.webkit.JavascriptInterface <methods>;
+}
