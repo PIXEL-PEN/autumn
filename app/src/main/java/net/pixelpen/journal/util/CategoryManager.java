@@ -189,16 +189,7 @@ public class CategoryManager {
         // The source is consumed by a merge, so merging it away is a delete wearing a hat.
         if (isProtected(ctx, source)) return refuseProtected(source);
         List<File> srcFolders = findCategoryFolders(source);
-        if (srcFolders.isEmpty()) {
-            // A category nothing has been filed under yet exists only as a name in the list:
-            // there is no folder to remove, but the name still has to go. Returning before
-            // forgetCustom left it there, so an unused category could never be deleted.
-            if (dryRun) {
-                return Result.preview("Preview delete", 0, new ArrayList<>());
-            }
-            forgetCustom(ctx, name);
-            return Result.ok("Deleted", 0, new ArrayList<>());
-        }
+        if (srcFolders.isEmpty()) return Result.error("No folders found");
         List<String> preview = new ArrayList<>();
         for (File src : srcFolders) preview.add("Merge " + src + " -> " + new File(src.getParent(), target));
         if (dryRun) return Result.preview("Preview merge", preview.size(), preview);
@@ -227,7 +218,16 @@ public class CategoryManager {
         if (!valid(name)) return Result.error("Invalid");
         if (isProtected(ctx, name)) return refuseProtected(name);
         List<File> srcFolders = findCategoryFolders(name);
-        if (srcFolders.isEmpty()) return Result.error("No folders found");
+        if (srcFolders.isEmpty()) {
+            // A category nothing has been filed under yet exists only as a name in the list:
+            // there is no folder to remove, but the name still has to go. Returning before
+            // forgetCustom left it there, so an unused category could never be deleted.
+            if (dryRun) {
+                return Result.preview("Preview delete", 0, new ArrayList<>());
+            }
+            forgetCustom(ctx, name);
+            return Result.ok("Deleted", 0, new ArrayList<>());
+        }
 
         String fallback = "Uncategorized";
         List<String> preview = new ArrayList<>();
